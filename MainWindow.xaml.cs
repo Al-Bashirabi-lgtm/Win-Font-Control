@@ -22,6 +22,7 @@ namespace WinFontControl
             ItalicCheck.Unchecked += OnPreviewChanged;
             ApplyButton.Click += OnApplyClicked;
             UpdatePreview();
+            HistoryService.Add("فتح التطبيق", "تم فتح Win Font Control", true);
         }
 
         private void LoadSystemInfo()
@@ -106,20 +107,23 @@ namespace WinFontControl
 
             try
             {
+                string fontName = FontCombo.SelectedItem is ComboBoxItem fi ? fi.Content?.ToString() ?? "" : "";
                 var values = new Dictionary<string, string>
                 {
                     ["Element"] = element,
-                    ["Font"] = FontCombo.SelectedItem is ComboBoxItem fi ? fi.Content?.ToString() ?? "" : "",
+                    ["Font"] = fontName,
                     ["Size"] = SizeSlider.Value.ToString(),
                     ["Bold"] = (BoldCheck.IsChecked == true).ToString(),
                     ["Italic"] = (ItalicCheck.IsChecked == true).ToString(),
                     ["Date"] = DateTime.Now.ToString()
                 };
                 string path = BackupService.CreateBackup("قبل تطبيق " + element, values);
+                HistoryService.Add("تطبيق إعدادات", "العنصر: " + element + " - الخط: " + fontName, true);
                 MessageBox.Show("تم إنشاء نسخة احتياطية بنجاح.\nتم حفظ إعدادات المعاينة.\n\nمسار النسخة:\n" + path, "Win Font Control", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
+                HistoryService.Add("تطبيق إعدادات", "فشل: " + ex.Message, false);
                 MessageBox.Show("حدث خطأ أثناء الحفظ: " + ex.Message, "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
