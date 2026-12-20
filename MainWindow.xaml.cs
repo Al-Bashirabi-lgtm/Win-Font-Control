@@ -31,7 +31,7 @@ namespace WinFontControl
             {
                 string winVer = WindowsCustomizationService.GetWindowsVersion();
                 bool is64 = Environment.Is64BitOperatingSystem;
-                SystemInfoText.Text = winVer + " - " + (is64 ? "64-bit" : "32-bit");
+                SystemInfoText.Text = winVer + " - " + (is64 ? "64-bit" : "32-bit") + "\n" + WindowMetricsService.GetInfo();
             }
             catch
             {
