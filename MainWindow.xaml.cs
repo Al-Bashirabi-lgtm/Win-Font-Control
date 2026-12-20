@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -27,8 +28,9 @@ namespace WinFontControl
         {
             try
             {
-                var os = Environment.OSVersion;
-                SystemInfoText.Text = "Windows " + os.Version.ToString() + " - " + (Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit");
+                string winVer = WindowsCustomizationService.GetWindowsVersion();
+                bool is64 = Environment.Is64BitOperatingSystem;
+                SystemInfoText.Text = winVer + " - " + (is64 ? "64-bit" : "32-bit");
             }
             catch
             {
@@ -63,27 +65,20 @@ namespace WinFontControl
         private void UpdatePreview()
         {
             if (PreviewText == null || PreviewTitle == null) return;
-
             double size = SizeSlider != null ? SizeSlider.Value : 14;
             PreviewText.FontSize = size;
             PreviewTitle.FontSize = size;
-
             string fontName = "Segoe UI";
             if (FontCombo != null && FontCombo.SelectedItem is ComboBoxItem item && item.Content != null)
-            {
                 fontName = item.Content.ToString() ?? "Segoe UI";
-            }
-
             try
             {
                 PreviewText.FontFamily = new FontFamily(fontName);
                 PreviewTitle.FontFamily = new FontFamily(fontName);
             }
             catch { }
-
             bool isBold = BoldCheck != null && BoldCheck.IsChecked == true;
             bool isItalic = ItalicCheck != null && ItalicCheck.IsChecked == true;
-
             PreviewText.FontWeight = isBold ? FontWeights.Bold : FontWeights.Normal;
             PreviewTitle.FontWeight = isBold ? FontWeights.Bold : FontWeights.Bold;
             PreviewText.FontStyle = isItalic ? FontStyles.Italic : FontStyles.Normal;
@@ -91,11 +86,42 @@ namespace WinFontControl
 
         private void OnApplyClicked(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show(
-                "تم حفظ إعدادات المعاينة داخل التطبيق.\n\nتنبيه: التطبيق على Windows نفسه سيتم في مرحلة محرك Registry الآمن، ولن يتم تطبيق أي تغيير على النظام قبل إنشاء نسخة احتياطية وموافقتك.",
-                "Win Font Control",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            string element = "Menu";
+            if (ElementCombo != null && ElementCombo.SelectedItem is ComboBoxItem el && el.Content != null)
+                element = el.Content.ToString() ?? "Menu";
+
+            if (!WindowsCustomizationService.IsSafeToApply("Menu"))
+            {
+                MessageBox.Show("هذا العنصر غير مدعوم في إصدار Windows الحالي.", "Win Font Control", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var result = MessageBox.Show(
+                "سيتم حفظ نسخة احتياطية أولاً ثم حفظ الإعدادات داخل التطبيق.\nهل تريد المتابعة؟\n\nالعنصر: " + element,
+                "تأكيد التطبيق",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes) return;
+
+            try
+            {
+                var values = new Dictionary<string, string>
+                {
+                    ["Element"] = element,
+                    ["Font"] = FontCombo.SelectedItem is ComboBoxItem fi ? fi.Content?.ToString() ?? "" : "",
+                    ["Size"] = SizeSlider.Value.ToString(),
+                    ["Bold"] = (BoldCheck.IsChecked == true).ToString(),
+                    ["Italic"] = (ItalicCheck.IsChecked == true).ToString(),
+                    ["Date"] = DateTime.Now.ToString()
+                };
+                string path = BackupService.CreateBackup("قبل تطبيق " + element, values);
+                MessageBox.Show("تم إنشاء نسخة احتياطية بنجاح.\nتم حفظ إعدادات المعاينة.\n\nمسار النسخة:\n" + path, "Win Font Control", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("حدث خطأ أثناء الحفظ: " + ex.Message, "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }
