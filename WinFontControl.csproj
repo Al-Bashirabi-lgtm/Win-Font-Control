@@ -8,8 +8,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>WinFontControl</AssemblyName>
     <RootNamespace>WinFontControl</RootNamespace>
-    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 
 </Project>
