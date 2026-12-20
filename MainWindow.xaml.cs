@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using WinFontControl.Services;
 
 namespace WinFontControl
 {
@@ -11,6 +12,7 @@ namespace WinFontControl
         {
             InitializeComponent();
             LoadSystemInfo();
+            LoadRealFonts();
             SizeSlider.ValueChanged += OnPreviewChanged;
             FontCombo.SelectionChanged += OnPreviewChanged;
             BoldCheck.Checked += OnPreviewChanged;
@@ -31,6 +33,25 @@ namespace WinFontControl
             catch
             {
                 SystemInfoText.Text = "Windows 10 / 11";
+            }
+        }
+
+        private void LoadRealFonts()
+        {
+            try
+            {
+                FontCombo.Items.Clear();
+                var fonts = FontService.GetInstalledFonts();
+                foreach (var f in fonts)
+                {
+                    FontCombo.Items.Add(new ComboBoxItem { Content = f.Name });
+                }
+                if (FontCombo.Items.Count > 0) FontCombo.SelectedIndex = 0;
+            }
+            catch
+            {
+                FontCombo.Items.Add(new ComboBoxItem { Content = "Segoe UI" });
+                FontCombo.SelectedIndex = 0;
             }
         }
 
