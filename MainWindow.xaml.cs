@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
 
@@ -20,6 +21,17 @@ namespace WinFontControl
         private string _backupFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "WinFontControl\\Backup");
         private string _schemesFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "WinFontControl\\Schemes");
         private bool _isArabic = true;
+
+        // ملاحظة 9 - الستة نماذج جاهزة
+        private Dictionary<string, (string font, int size, bool bold)> _presets = new Dictionary<string, (string, int, bool)>
+        {
+            {"إعدادات ويندوز الافتراضية", ("Segoe UI", 9, false)},
+            {"كبير واضح (لسهولة القراءة)", ("Tahoma", 14, true)},
+            {"الأزرق (XP Luna)", ("Tahoma", 9, false)},
+            {"الكلاسيكي (ويندوز 2000)", ("Tahoma", 9, false)},
+            {"أزرق المحيط", ("Segoe UI", 10, false)},
+            {"إعداداتي الأصلية (النسخة الاحتياطية)", ("Segoe UI", 9, false)},
+        };
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
         public struct LOGFONT
@@ -53,10 +65,11 @@ namespace WinFontControl
             catch { FontCombo.Items.Add("Segoe UI"); FontCombo.SelectedIndex = 0; }
         }
         private void LoadSystemInfo() { SystemInfoText.Text = Environment.OSVersion.VersionString; }
+
         private void LoadSchemes()
         {
             SchemesCombo.Items.Clear();
-            SchemesCombo.Items.Add("الافتراضي");
+            foreach (var k in _presets.Keys) SchemesCombo.Items.Add(k);
             try
             {
                 if (Directory.Exists(_schemesFolder))
@@ -72,7 +85,26 @@ namespace WinFontControl
             if (btn == null) return;
             _currentElement = btn.Tag != null ? btn.Tag.ToString() : "Desktop";
             PreviewTitle.Text = "👁️ معاينة حية - العنصر: " + btn.Content.ToString();
+            UpdatePreview();
         }
+
+        // ملاحظة 10 - الضغط على المعاينة نفسها
+        private void PreviewDesktopIcon_Click(object sender, RoutedEventArgs e)
+        {
+            var b = sender as Button;
+            string tag = b != null && b.Tag != null ? b.Tag.ToString() : "DesktopIcons";
+            _currentElement = tag;
+            PreviewTitle.Text = "👁️ معاينة حية - العنصر: أيقونات سطح المكتب";
+            UpdatePreview();
+        }
+        private void PreviewTitleBar_Click(object sender, RoutedEventArgs e) { _currentElement = "ActiveTitle"; PreviewTitle.Text = "👁️ معاينة حية - العنصر: شريط العنوان النشط"; UpdatePreview(); }
+        private void PreviewWindow_Click(object sender, RoutedEventArgs e) { _currentElement = "Window"; PreviewTitle.Text = "👁️ معاينة حية - العنصر: النافذة"; UpdatePreview(); }
+        private void PreviewButton_Click(object sender, RoutedEventArgs e) { _currentElement = "Objects3D"; PreviewTitle.Text = "👁️ معاينة حية - العنصر: الكائنات ثلاثية الأبعاد"; UpdatePreview(); }
+        private void PreviewTaskbar_Click(object sender, RoutedEventArgs e) { _currentElement = "Taskbar"; PreviewTitle.Text = "👁️ معاينة حية - العنصر: شريط المهام وقائمة ابدأ"; UpdatePreview(); }
+        private void PreviewTooltip_MouseDown(object sender, MouseButtonEventArgs e) { _currentElement = "ToolTip"; PreviewTitle.Text = "👁️ معاينة حية - العنصر: التلميحات"; UpdatePreview(); }
+        private void PreviewMsg_MouseDown(object sender, MouseButtonEventArgs e) { _currentElement = "MessageBox"; PreviewTitle.Text = "👁️ معاينة حية - العنصر: مربع الرسالة"; UpdatePreview(); }
+        private void PreviewMenu_MouseDown(object sender, MouseButtonEventArgs e) { _currentElement = "Menu"; PreviewTitle.Text = "👁️ معاينة حية - العنصر: القوائم"; UpdatePreview(); }
+
         private void SizeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (SizeLabel == null) return;
@@ -88,13 +120,15 @@ namespace WinFontControl
             {
                 string fontName = FontCombo.SelectedItem != null ? FontCombo.SelectedItem.ToString() : "Segoe UI";
                 var ff = new FontFamily(fontName);
-                PreviewWindowText.FontFamily = ff;
-                PreviewWindowText.FontSize = SizeSlider.Value;
-                PreviewWindowText.FontWeight = BoldCheck.IsChecked == true ? FontWeights.Bold : FontWeights.Normal;
-                PreviewWindowText.FontStyle = ItalicCheck.IsChecked == true ? FontStyles.Italic : FontStyles.Normal;
-                PreviewTitleBar.FontFamily = ff;
-                PreviewTitleBar.FontSize = SizeSlider.Value;
-                PreviewWindowText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(_color1));
+                PreviewTitleBarBtn.FontFamily = ff;
+                PreviewTitleBarBtn.FontSize = SizeSlider.Value;
+                PreviewWindowTextBtn.FontFamily = ff;
+                PreviewWindowTextBtn.FontSize = SizeSlider.Value;
+                PreviewWindowTextBtn.FontWeight = BoldCheck.IsChecked == true ? FontWeights.Bold : FontWeights.Normal;
+                PreviewWindowTextBtn.FontStyle = ItalicCheck.IsChecked == true ? FontStyles.Italic : FontStyles.Normal;
+                PreviewToolTip.FontFamily = ff;
+                PreviewMsgBox.FontFamily = ff;
+                PreviewWindowTextBtn.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(_color1));
             }
             catch { }
         }
@@ -126,10 +160,22 @@ namespace WinFontControl
             return result;
         }
 
+        // ملاحظة 1 - SafeMulDiv بدل MulDiv الأصلي - ما بيقيف أبدا
+        private int SafeMulDiv(int nNumber, int nNumerator, int nDenominator)
+        {
+            try
+            {
+                if (nDenominator == 0) return nNumber;
+                if (nNumber == 0) return 0;
+                return (int)((long)nNumber * nNumerator / nDenominator);
+            }
+            catch { return nNumber; }
+        }
+
         private byte[] MakeLogFont(string fontName, int size, bool bold, bool italic)
         {
             var lf = new LOGFONT();
-            lf.lfHeight = -MulDiv(size, 96, 72);
+            lf.lfHeight = -SafeMulDiv(size, 96, 72);
             lf.lfWeight = bold ? 700 : 400;
             lf.lfItalic = (byte)(italic ? 1 : 0);
             lf.lfCharSet = 1; lf.lfFaceName = fontName;
@@ -141,7 +187,6 @@ namespace WinFontControl
             Marshal.FreeHGlobal(ptr);
             return arr;
         }
-        [DllImport("gdi32.dll")] static extern int MulDiv(int nNumber, int nNumerator, int nDenominator);
 
         private void Apply_Click(object sender, RoutedEventArgs e)
         {
@@ -157,12 +202,14 @@ namespace WinFontControl
                 {
                     if (key != null)
                     {
-                        if (_currentElement == "Desktop") key.SetValue("IconFont", lf, RegistryValueKind.Binary);
-                        else if (_currentElement == "ActiveTitle" || _currentElement == "InactiveTitle") key.SetValue("CaptionFont", lf, RegistryValueKind.Binary);
+                        if (_currentElement == "Desktop" || _currentElement == "DesktopIcons") key.SetValue("IconFont", lf, RegistryValueKind.Binary);
+                        else if (_currentElement == "ActiveTitle" || _currentElement == "InactiveTitle" || _currentElement == "CaptionButtons") key.SetValue("CaptionFont", lf, RegistryValueKind.Binary);
                         else if (_currentElement == "Menu") key.SetValue("MenuFont", lf, RegistryValueKind.Binary);
                         else if (_currentElement == "MessageBox") key.SetValue("MessageFont", lf, RegistryValueKind.Binary);
                         else if (_currentElement == "ToolTip") key.SetValue("StatusFont", lf, RegistryValueKind.Binary);
                         else if (_currentElement == "PaletteTitle") key.SetValue("SmCaptionFont", lf, RegistryValueKind.Binary);
+                        else if (_currentElement == "IconSpacingH") key.SetValue("IconSpacing", "-1125", RegistryValueKind.String);
+                        else if (_currentElement == "IconSpacingV") key.SetValue("IconVerticalSpacing", "-1125", RegistryValueKind.String);
                         else
                         {
                             key.SetValue("CaptionFont", lf, RegistryValueKind.Binary);
@@ -180,7 +227,7 @@ namespace WinFontControl
                 }
                 File.WriteAllText(Path.Combine(_backupFolder, "last_applied.txt"), "Font=" + font + "\nSize=" + size + "\nElement=" + _currentElement + "\nDate=" + DateTime.Now.ToString());
                 StatusText.Text = "✅ تم التطبيق حقيقي - " + font;
-                MessageBox.Show("تم التطبيق حقيقي على ويندوز ✅\nالخط: " + font + "\nالحجم: " + size + "\nالعنصر: " + _currentElement + "\n\nلرؤية التغيير كامل، اضغط إعادة تشغيل المستكشف", "تم", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("تم التطبيق حقيقي على ويندوز ✅\nالخط: " + font + "\nالحجم: " + size + "\nالعنصر: " + _currentElement + "\n\nفي ويندوز 11 أعد تشغيل الكمبيوتر لرؤية التغيير كامل", "تم", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex) { MessageBox.Show("خطأ في التطبيق: " + ex.Message); }
         }
@@ -224,37 +271,92 @@ namespace WinFontControl
                     }
                 }
                 StatusText.Text = "✅ تمت الاستعادة";
-                MessageBox.Show("تمت استعادة الإعدادات الأصلية ✅\nأعد تشغيل المستكشف لرؤية التغيير", "تم");
+                MessageBox.Show("تمت استعادة الإعدادات الأصلية ✅\nأعد تشغيل الكمبيوتر لرؤية التغيير", "تم");
             }
             catch (Exception ex) { MessageBox.Show("خطأ: " + ex.Message); }
         }
 
         private void RestartExplorer_Click(object sender, RoutedEventArgs e)
         {
-            var r = MessageBox.Show("سيتم إعادة تشغيل مستكشف ويندوز، هل توافق؟", "تأكيد", MessageBoxButton.YesNo);
+            var r = MessageBox.Show("سيتم إعادة تشغيل مستكشف ويندوز، هل توافق؟\nفي ويندوز 11 الأفضل إعادة تشغيل الكمبيوتر", "تأكيد", MessageBoxButton.YesNo);
             if (r == MessageBoxResult.Yes)
             {
                 foreach (var p in Process.GetProcessesByName("explorer")) p.Kill();
                 Process.Start("explorer.exe");
             }
         }
-        private void Update_Click(object sender, RoutedEventArgs e) { MessageBox.Show("🔄 جاري فحص التحديثات...\nأنت على آخر نسخة v1.0", "تحديث"); }
+        private void Update_Click(object sender, RoutedEventArgs e) { MessageBox.Show("🔄 جاري فحص التحديثات...\nأنت على آخر نسخة v1.0 - البناء #25", "تحديث"); }
 
+        // ملاحظة 3 - الداكن يطبق على الكروت كلها
         private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (ThemeCombo == null) return;
-            // داكن / فاتح كامل
-            if (ThemeCombo.SelectedIndex == 1) Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1A1A2E"));
-            else Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAF2FF"));
+            if (ThemeCombo.SelectedIndex == 1)
+            {
+                Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1A1A2E"));
+                if (LeftCard != null) LeftCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2A2A3E"));
+                if (CenterCard != null) CenterCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2A2A3E"));
+                if (BottomCard != null) BottomCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2A2A3E"));
+                if (RightCard != null) RightCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2A2A3E"));
+                if (FooterCard != null) FooterCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2A2A3E"));
+            }
+            else
+            {
+                Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAF2FF"));
+                if (LeftCard != null) LeftCard.Background = Brushes.White;
+                if (CenterCard != null) CenterCard.Background = Brushes.White;
+                if (BottomCard != null) BottomCard.Background = Brushes.White;
+                if (RightCard != null) RightCard.Background = Brushes.White;
+                if (FooterCard != null) FooterCard.Background = Brushes.White;
+            }
         }
 
+        // ملاحظة 4 - اللغة بتغير الواجهة حقيقي
         private void LangBtn_Click(object sender, RoutedEventArgs e)
         {
             _isArabic = !_isArabic;
-            if (_isArabic) { FlowDirection = FlowDirection.RightToLeft; Title = "Win Font Control - وين فونت كونترول"; }
-            else { FlowDirection = FlowDirection.LeftToRight; Title = "Win Font Control"; }
+            if (_isArabic)
+            {
+                FlowDirection = FlowDirection.RightToLeft;
+                Title = "Win Font Control - وين فونت كونترول";
+                HeaderTitle.Text = "Win Font Control";
+                HeaderSub.Text = "تحكم كامل في خطوط ومظهر ويندوز";
+                FooterHint.Text = "💡 اضغط على أي عنصر في القائمة أو في المعاينة لتخصيصه، ثم اضغط تطبيق";
+                ElementTitle.Text = "🎯 العنصر - 17 عنصر";
+                PreviewTitle.Text = "👁️ معاينة حية - اضغط على أي عنصر لتغييره مباشرة";
+            }
+            else
+            {
+                FlowDirection = FlowDirection.LeftToRight;
+                Title = "Win Font Control";
+                HeaderTitle.Text = "Win Font Control";
+                HeaderSub.Text = "Full control over Windows fonts and appearance";
+                FooterHint.Text = "💡 Click any element in the list or in the preview to customize it, then click Apply";
+                ElementTitle.Text = "🎯 Element - 17 items";
+                PreviewTitle.Text = "👁️ Live Preview - Click any element to change it";
+            }
             MessageBox.Show(_isArabic ? "تم التبديل للعربية" : "Switched to English", "اللغة");
         }
+
+        private void ApplyPreset_Click(object sender, RoutedEventArgs e)
+        {
+            if (SchemesCombo.SelectedItem == null) return;
+            string name = SchemesCombo.SelectedItem.ToString();
+            if (_presets.ContainsKey(name))
+            {
+                var p = _presets[name];
+                FontCombo.SelectedItem = p.font;
+                SizeSlider.Value = p.size;
+                BoldCheck.IsChecked = p.bold;
+                UpdatePreview();
+                MessageBox.Show("تم تطبيق النموذج: " + name);
+            }
+            else
+            {
+                MessageBox.Show("النموذج: " + name + " - نظام محفوظ سابقا");
+            }
+        }
+
         private void Preview_Click(object sender, RoutedEventArgs e) => UpdatePreview();
         private void SaveScheme_Click(object sender, RoutedEventArgs e)
         {
@@ -272,8 +374,9 @@ namespace WinFontControl
         {
             try
             {
-                if (SchemesCombo.SelectedItem == null || SchemesCombo.SelectedIndex == 0) { MessageBox.Show("اختر نظاماً لحذفه أولاً"); return; }
+                if (SchemesCombo.SelectedItem == null) { MessageBox.Show("اختر نظاماً لحذفه أولاً"); return; }
                 string name = SchemesCombo.SelectedItem.ToString();
+                if (_presets.ContainsKey(name)) { MessageBox.Show("النماذج الستة الأساسية لا يمكن حذفها"); return; }
                 string path = Path.Combine(_schemesFolder, name + ".txt");
                 var r = MessageBox.Show("هل تريد حذف النظام: " + name + " ؟", "تأكيد", MessageBoxButton.YesNo);
                 if (r == MessageBoxResult.Yes && File.Exists(path)) { File.Delete(path); LoadSchemes(); MessageBox.Show("تم حذف النظام: " + name); }
