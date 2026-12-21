@@ -14,27 +14,27 @@
 </Grid></Border>
 <Grid Grid.Row="1" Margin="8"><Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="*"/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
 <Border x:Name="LeftCard" Grid.Column="0" Style="{StaticResource CardStyle}"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<TextBlock x:Name="ElementTitle" Text="🎯 العنصر - 17 عنصر" FontWeight="Bold" FontSize="15" Foreground="#0A2E6B"/>
+<TextBlock x:Name="ElementTitle" Text="🎯 العنصر - 17 عنصر كلاسيكي" FontWeight="Bold" FontSize="15" Foreground="#0A2E6B"/>
 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0"><StackPanel>
-<Button Content="🖥️ سطح المكتب" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Desktop"/>
-<Button Content="🟦 شريط العنوان النشط" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="ActiveTitle"/>
-<Button Content="⬜ شريط العنوان غير النشط" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="InactiveTitle"/>
-<Button Content="🔘 أزرار شريط العنوان" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="CaptionButtons"/>
-<Button Content="📋 القوائم" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Menu"/>
-<Button Content="✅ العناصر المحددة" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Selected"/>
-<Button Content="🪟 النافذة" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Window"/>
-<Button Content="🧊 الكائنات ثلاثية الأبعاد" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Objects3D"/>
-<Button Content="💬 مربع الرسالة" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="MessageBox"/>
-<Button Content="💡 التلميحات" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="ToolTip"/>
-<Button Content="🏷️ عنوان النوافذ الصغيرة" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="PaletteTitle"/>
-<Button Content="↕️ شريط التمرير" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Scrollbar"/>
-<Button Content="🖼️ حدود النوافذ" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Borders"/>
-<Button Content="🗂️ أيقونات سطح المكتب" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="DesktopIcons"/>
+<Button Content="● سطح المكتب" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Desktop"/>
+<Button Content="● شريط العنوان النشط" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="ActiveTitle"/>
+<Button Content="● شريط العنوان غير النشط" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="InactiveTitle"/>
+<Button Content="● أزرار شريط العنوان" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="CaptionButtons"/>
+<Button Content="○ القوائم" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Menu"/>
+<Button Content="● العناصر المحددة" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Selected"/>
+<Button Content="○ النافذة" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Window"/>
+<Button Content="○ الأزرار والكائنات" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Objects3D"/>
+<Button Content="● مربع الرسائل" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="MessageBox"/>
+<Button Content="○ التلميحات" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="ToolTip"/>
+<Button Content="Aa عنوان النوافذ الصغيرة" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="PaletteTitle"/>
+<Button Content="● شريط التمرير" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Scrollbar"/>
+<Button Content="● حدود النافذة النشطة" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="ActiveBorder"/>
+<Button Content="● حدود النافذة غير النشطة" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="InactiveBorder"/>
+<Button Content="🗂️ الأيقونة" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="DesktopIcons"/>
 <Button Content="↔️ تباعد الأيقونات أفقيا" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="IconSpacingH"/>
-<Button Content="↕️ تباعد الأيقونات رأسيا" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="IconSpacingV"/>
-<Button Content="⊞ شريط المهام وقائمة ابدأ" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="Taskbar"/>
+<Button Content="↕️ تباعد الأيقونات عموديا" Style="{StaticResource ElementBtn}" Click="Element_Click" Tag="IconSpacingV"/>
 </StackPanel></ScrollViewer>
-<StackPanel Grid.Row="2" Margin="0,10,0,0"><TextBlock Text="💾 الأنظمة المحفوظة - 6 نماذج" FontWeight="Bold" FontSize="13"/><ComboBox x:Name="SchemesCombo" Margin="0,6,0,0" Height="32"/><Button Content="✅ تطبيق النموذج" Height="32" Margin="0,6,0,0" Background="#0B3D91" Foreground="White" Click="ApplyPreset_Click"/><StackPanel Orientation="Horizontal" Margin="0,6,0,0"><Button Content="حفظ باسم" Width="105" Height="32" Click="SaveScheme_Click"/><Button Content="حذف" Width="105" Height="32" Margin="6,0,0,0" Click="DeleteScheme_Click"/></StackPanel><StackPanel Orientation="Horizontal" Margin="0,6,0,0"><Button Content="📂 فتح ملف" Width="105" Height="32" Click="OpenFile_Click"/><Button Content="📤 تصدير" Width="105" Height="32" Margin="6,0,0,0" Click="Export_Click"/></StackPanel></StackPanel>
+<StackPanel Grid.Row="2" Margin="0,10,0,0"><TextBlock Text="💾 الأنظمة المحفوظة" FontWeight="Bold" FontSize="13"/><ComboBox x:Name="SchemesCombo" Margin="0,6,0,0" Height="32"/><Button Content="✅ تطبيق النموذج" Height="32" Margin="0,6,0,0" Background="#0B3D91" Foreground="White" Click="ApplyPreset_Click"/><StackPanel Orientation="Horizontal" Margin="0,6,0,0"><Button Content="حفظ باسم" Width="105" Height="32" Click="SaveScheme_Click"/><Button Content="حذف" Width="105" Height="32" Margin="6,0,0,0" Click="DeleteScheme_Click"/></StackPanel><StackPanel Orientation="Horizontal" Margin="0,6,0,0"><Button Content="📂 فتح ملف" Width="105" Height="32" Click="OpenFile_Click"/><Button Content="📤 تصدير" Width="105" Height="32" Margin="6,0,0,0" Click="Export_Click"/></StackPanel></StackPanel>
 </Grid></Border>
 <Grid Grid.Column="1"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <Border x:Name="CenterCard" Style="{StaticResource CardStyle}"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
@@ -63,7 +63,7 @@
 <Button Grid.Column="3" Content="👁️ معاينة" Width="90" Height="36" Background="#0090FF" Style="{StaticResource RoundBtn}" VerticalAlignment="Center" Margin="10,0,0,0" Click="Preview_Click"/>
 </Grid></Border>
 </Grid>
-<Border x:Name="RightCard" Grid.Column="2" Style="{StaticResource CardStyle}"><StackPanel HorizontalAlignment="Center"><TextBlock Text="⭐ شعارك هنا" FontWeight="Bold" FontSize="13" Foreground="#0A2E6B" HorizontalAlignment="Center"/><Border Width="180" Height="180" CornerRadius="16" Background="#EAF2FF" Margin="0,12,0,0" BorderBrush="#D0D9E8" BorderThickness="1"><TextBlock Text="Aa" FontSize="60" FontWeight="Bold" Foreground="#0A2E6B" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="Win Font Control" FontWeight="Bold" FontSize="14" Margin="0,12,0,0" HorizontalAlignment="Center"/><TextBlock Text="نسخة مجانية - v1.0" FontSize="12" Foreground="#666" HorizontalAlignment="Center"/><TextBlock Text="صمم خصيصاً لك" FontSize="11" Foreground="#888" HorizontalAlignment="Center"/><Border Background="#EAF2FF" CornerRadius="8" Padding="8" Margin="0,14,0,0"><StackPanel><TextBlock x:Name="StatusText" Text="✅ جاهز - البناء #25" FontSize="12" FontWeight="Bold"/><TextBlock x:Name="SystemInfoText" Text="Windows 11" FontSize="11" Margin="0,4,0,0"/><TextBlock x:Name="FontCountText" Text="عدد الخطوط: ..." FontSize="11"/></StackPanel></Border></StackPanel></Border>
+<Border x:Name="RightCard" Grid.Column="2" Style="{StaticResource CardStyle}"><StackPanel HorizontalAlignment="Center"><TextBlock Text="⭐ شعارك هنا" FontWeight="Bold" FontSize="13" Foreground="#0A2E6B" HorizontalAlignment="Center"/><Border Width="180" Height="180" CornerRadius="16" Background="#EAF2FF" Margin="0,12,0,0" BorderBrush="#D0D9E8" BorderThickness="1"><TextBlock Text="Aa" FontSize="60" FontWeight="Bold" Foreground="#0A2E6B" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="Win Font Control" FontWeight="Bold" FontSize="14" Margin="0,12,0,0" HorizontalAlignment="Center"/><TextBlock Text="نسخة مجانية - v1.0" FontSize="12" Foreground="#666" HorizontalAlignment="Center"/><TextBlock Text="صمم خصيصاً لك" FontSize="11" Foreground="#888" HorizontalAlignment="Center"/><Border Background="#EAF2FF" CornerRadius="8" Padding="8" Margin="0,14,0,0"><StackPanel><TextBlock x:Name="StatusText" Text="✅ جاهز" FontSize="12" FontWeight="Bold"/><TextBlock x:Name="SystemInfoText" Text="Windows 11" FontSize="11" Margin="0,4,0,0"/><TextBlock x:Name="FontCountText" Text="عدد الخطوط: ..." FontSize="11"/></StackPanel></Border></StackPanel></Border>
 </Grid>
 <Border x:Name="FooterCard" Grid.Row="2" Background="White" BorderBrush="#D0D9E8" BorderThickness="0,1,0,0"><Grid Margin="16,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
 <TextBlock x:Name="FooterHint" Text="💡 اضغط على أي عنصر في القائمة أو في المعاينة لتخصيصه، ثم اضغط تطبيق" VerticalAlignment="Center" Foreground="#666" FontSize="12"/>
