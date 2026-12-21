@@ -22,7 +22,6 @@ namespace WinFontControl
         private string _schemesFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "WinFontControl\\Schemes");
         private bool _isArabic = true;
 
-        // ملاحظة 9 - الستة نماذج جاهزة
         private Dictionary<string, (string font, int size, bool bold)> _presets = new Dictionary<string, (string, int, bool)>
         {
             {"إعدادات ويندوز الافتراضية", ("Segoe UI", 9, false)},
@@ -88,7 +87,6 @@ namespace WinFontControl
             UpdatePreview();
         }
 
-        // ملاحظة 10 - الضغط على المعاينة نفسها
         private void PreviewDesktopIcon_Click(object sender, RoutedEventArgs e)
         {
             var b = sender as Button;
@@ -113,9 +111,10 @@ namespace WinFontControl
         }
         private void FontCombo_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdatePreview();
         private void StyleCheck_Changed(object sender, RoutedEventArgs e) => UpdatePreview();
+
         private void UpdatePreview()
         {
-            if (PreviewWindowText == null || FontCombo == null) return;
+            if (PreviewWindowTextBtn == null || FontCombo == null) return;
             try
             {
                 string fontName = FontCombo.SelectedItem != null ? FontCombo.SelectedItem.ToString() : "Segoe UI";
@@ -160,16 +159,12 @@ namespace WinFontControl
             return result;
         }
 
-        // ملاحظة 1 - SafeMulDiv بدل MulDiv الأصلي - ما بيقيف أبدا
+        // تم حذف MulDiv من gdi32 نهائيا - حساب يدوي آمن 100%
         private int SafeMulDiv(int nNumber, int nNumerator, int nDenominator)
         {
-            try
-            {
-                if (nDenominator == 0) return nNumber;
-                if (nNumber == 0) return 0;
-                return (int)((long)nNumber * nNumerator / nDenominator);
-            }
-            catch { return nNumber; }
+            if (nDenominator == 0) return nNumber;
+            if (nNumber == 0) return 0;
+            return (int)((long)nNumber * nNumerator / nDenominator);
         }
 
         private byte[] MakeLogFont(string fontName, int size, bool bold, bool italic)
@@ -287,7 +282,6 @@ namespace WinFontControl
         }
         private void Update_Click(object sender, RoutedEventArgs e) { MessageBox.Show("🔄 جاري فحص التحديثات...\nأنت على آخر نسخة v1.0 - البناء #25", "تحديث"); }
 
-        // ملاحظة 3 - الداكن يطبق على الكروت كلها
         private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (ThemeCombo == null) return;
@@ -311,7 +305,6 @@ namespace WinFontControl
             }
         }
 
-        // ملاحظة 4 - اللغة بتغير الواجهة حقيقي
         private void LangBtn_Click(object sender, RoutedEventArgs e)
         {
             _isArabic = !_isArabic;
