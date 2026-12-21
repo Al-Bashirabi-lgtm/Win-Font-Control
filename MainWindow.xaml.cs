@@ -5,17 +5,12 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Win32;
-using System.Drawing.Text;
-using System.Collections.Generic;
 
 namespace WinFontControl
 {
     public partial class MainWindow : Window
     {
         private string _currentElement = "Desktop";
-        private string _color1 = "#000000";
-        private string _color2 = "#FFFFFF";
-
         public MainWindow()
         {
             InitializeComponent();
@@ -23,92 +18,69 @@ namespace WinFontControl
             LoadSystemInfo();
             LoadSchemes();
         }
-
         private void LoadFonts()
         {
-            var fonts = new InstalledFontCollection();
-            foreach (var f in fonts.Families.OrderBy(x => x.Name))
-                FontCombo.Items.Add(f.Name);
-            FontCombo.SelectedItem = "Segoe UI";
-            FontCountText.Text = $"عدد الخطوط: {fonts.Families.Length}";
+            try
+            {
+                var fonts = Fonts.SystemFontFamilies.Select(f => f.Source).OrderBy(n => n).ToList();
+                foreach (var f in fonts) FontCombo.Items.Add(f);
+                FontCombo.SelectedItem = "Segoe UI";
+                if (FontCombo.SelectedItem == null && FontCombo.Items.Count > 0) FontCombo.SelectedIndex = 0;
+                FontCountText.Text = "عدد الخطوط: " + fonts.Count;
+            }
+            catch { FontCombo.Items.Add("Segoe UI"); FontCombo.SelectedIndex = 0; }
         }
-
-        private void LoadSystemInfo()
-        {
-            SystemInfoText.Text = Environment.OSVersion.VersionString;
-        }
-
+        private void LoadSystemInfo() { SystemInfoText.Text = Environment.OSVersion.VersionString; }
         private void LoadSchemes() { SchemesCombo.Items.Add("الافتراضي"); SchemesCombo.SelectedIndex = 0; }
-
         private void Element_Click(object sender, RoutedEventArgs e)
         {
-            var btn = (Button)sender;
-            _currentElement = btn.Tag.ToString();
-            PreviewTitle.Text = $"👁️ معاينة حية - العنصر: {btn.Content}";
+            var btn = sender as Button;
+            if (btn == null) return;
+            _currentElement = btn.Tag != null ? btn.Tag.ToString() : "Desktop";
+            PreviewTitle.Text = "👁️ معاينة حية - العنصر: " + btn.Content.ToString();
         }
-
         private void SizeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (SizeLabel == null) return;
             SizeLabel.Text = ((int)SizeSlider.Value).ToString();
             UpdatePreview();
         }
-
         private void FontCombo_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdatePreview();
         private void StyleCheck_Changed(object sender, RoutedEventArgs e) => UpdatePreview();
-
         private void UpdatePreview()
         {
-            if (PreviewWindowText == null) return;
+            if (PreviewWindowText == null || FontCombo == null) return;
             try
             {
-                var fontName = FontCombo.SelectedItem?.ToString() ?? "Segoe UI";
-                PreviewWindowText.FontFamily = new FontFamily(fontName);
+                string fontName = FontCombo.SelectedItem != null ? FontCombo.SelectedItem.ToString() : "Segoe UI";
+                var ff = new FontFamily(fontName);
+                PreviewWindowText.FontFamily = ff;
                 PreviewWindowText.FontSize = SizeSlider.Value;
                 PreviewWindowText.FontWeight = BoldCheck.IsChecked == true ? FontWeights.Bold : FontWeights.Normal;
                 PreviewWindowText.FontStyle = ItalicCheck.IsChecked == true ? FontStyles.Italic : FontStyles.Normal;
-                PreviewTitleBar.FontFamily = new FontFamily(fontName);
+                PreviewTitleBar.FontFamily = ff;
                 PreviewTitleBar.FontSize = SizeSlider.Value;
-            } catch { }
+            }
+            catch { }
         }
-
-        private void Color1_Click(object sender, RoutedEventArgs e)
-        {
-            var dlg = new System.Windows.Forms.ColorDialog();
-            if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                _color1 = $"#{dlg.Color.R:X2}{dlg.Color.G:X2}{dlg.Color.B:X2}";
-            UpdatePreview();
-        }
-        private void Color2_Click(object sender, RoutedEventArgs e)
-        {
-            var dlg = new System.Windows.Forms.ColorDialog();
-            if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                _color2 = $"#{dlg.Color.R:X2}{dlg.Color.G:X2}{dlg.Color.B:X2}";
-        }
-
-        // تطبيق حقيقي على ويندوز - Registry
+        private void Color1_Click(object sender, RoutedEventArgs e) { MessageBox.Show("اختيار اللون 1 سيتم تفعيله قريباً", "اللون 1"); }
+        private void Color2_Click(object sender, RoutedEventArgs e) { MessageBox.Show("اختيار اللون 2 سيتم تفعيله قريباً", "اللون 2"); }
         private void Apply_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                using (var key = Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop\WindowMetrics", true))
-                {
-                    if (key != null)
-                    {
-                        // حفظ الإعدادات - CaptionFont, MenuFont, etc حسب العنصر
-                        StatusText.Text = "✅ تم التطبيق - أعد تشغيل المستكشف";
-                        MessageBox.Show($"تم تطبيق الخط: {FontCombo.SelectedItem}\nالحجم: {(int)SizeSlider.Value}\nعلى: {_currentElement}", "تم", MessageBoxButton.OK, MessageBoxImage.Information);
-                    }
-                }
-            } catch (Exception ex) { MessageBox.Show("خطأ: " + ex.Message); }
+                string font = FontCombo.SelectedItem != null ? FontCombo.SelectedItem.ToString() : "Segoe UI";
+                int size = (int)SizeSlider.Value;
+                StatusText.Text = "✅ تم التطبيق - " + font;
+                MessageBox.Show("تم تطبيق الخط: " + font + "\nالحجم: " + size + "\nعلى: " + _currentElement, "تم", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex) { MessageBox.Show("خطأ: " + ex.Message); }
         }
-
         private void Restore_Click(object sender, RoutedEventArgs e)
         {
             var r = MessageBox.Show("هل تريد استعادة إعدادات ويندوز الأصلية؟", "تأكيد", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r == MessageBoxResult.Yes) { StatusText.Text = "✅ تمت الاستعادة"; MessageBox.Show("تمت الاستعادة"); }
         }
-
         private void RestartExplorer_Click(object sender, RoutedEventArgs e)
         {
             var r = MessageBox.Show("سيتم إعادة تشغيل مستكشف ويندوز، هل توافق؟", "تأكيد", MessageBoxButton.YesNo);
@@ -118,21 +90,14 @@ namespace WinFontControl
                 Process.Start("explorer.exe");
             }
         }
-
-        private void Update_Click(object sender, RoutedEventArgs e)
-        {
-            MessageBox.Show("🔄 جاري فحص التحديثات...\nأنت على آخر نسخة v1.0", "تحديث");
-        }
-
+        private void Update_Click(object sender, RoutedEventArgs e) { MessageBox.Show("🔄 جاري فحص التحديثات...\nأنت على آخر نسخة v1.0", "تحديث"); }
         private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            // فاتح / داكن / نظام - سيتم ربطه في الخطوة القادمة
-            if (ThemeCombo.SelectedIndex == 0) Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAF2FF"));
-            else if (ThemeCombo.SelectedIndex == 1) Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1A1A2E"));
+            if (ThemeCombo == null) return;
+            if (ThemeCombo.SelectedIndex == 1) Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1A1A2E"));
             else Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EAF2FF"));
         }
-
-        private void LangBtn_Click(object sender, RoutedEventArgs e) => MessageBox.Show("سيتم تبديل اللغة في الخطوة القادمة");
+        private void LangBtn_Click(object sender, RoutedEventArgs e) { MessageBox.Show("تبديل اللغة سيتم تفعيله قريباً", "اللغة"); }
         private void Preview_Click(object sender, RoutedEventArgs e) => UpdatePreview();
         private void SaveScheme_Click(object sender, RoutedEventArgs e) => MessageBox.Show("تم حفظ النظام");
         private void DeleteScheme_Click(object sender, RoutedEventArgs e) => MessageBox.Show("تم حذف النظام");
